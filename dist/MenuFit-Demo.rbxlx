@@ -1,0 +1,162 @@
+<roblox version="4">
+  <Item class="Workspace" referent="RBX0">
+    <Properties>
+      <string name="Name">Workspace</string>
+    </Properties>
+  </Item>
+  <Item class="StarterGui" referent="RBX1">
+    <Properties>
+      <string name="Name">StarterGui</string>
+    </Properties>
+    <Item class="ScreenGui" referent="RBX2">
+      <Properties>
+        <string name="Name">Shop</string>
+        <bool name="IgnoreGuiInset">true</bool>
+      </Properties>
+      <Item class="TextButton" referent="RBX3">
+        <Properties>
+          <string name="Name">Buy</string>
+          <string name="Text">Purchase all upgrades</string>
+          <float name="TextSize">18</float>
+          <token name="Font">3</token>
+          <bool name="TextWrapped">false</bool>
+          <bool name="Visible">true</bool>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>35</XO>
+            <YS>0</YS>
+            <YO>40</YO>
+          </UDim2>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>12</XO>
+            <YS>0</YS>
+            <YO>20</YO>
+          </UDim2>
+        </Properties>
+      </Item>
+      <Item class="TextLabel" referent="RBX4">
+        <Properties>
+          <string name="Name">Back</string>
+          <string name="Text">Back</string>
+          <float name="TextSize">18</float>
+          <token name="Font">3</token>
+          <bool name="TextWrapped">false</bool>
+          <bool name="Visible">true</bool>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>220</XO>
+            <YS>0</YS>
+            <YO>40</YO>
+          </UDim2>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>12</XO>
+            <YS>0</YS>
+            <YO>68</YO>
+          </UDim2>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="ScreenGui" referent="RBX5">
+      <Properties>
+        <string name="Name">Settings</string>
+        <bool name="IgnoreGuiInset">true</bool>
+      </Properties>
+      <Item class="TextLabel" referent="RBX6">
+        <Properties>
+          <string name="Name">Language</string>
+          <string name="Text">Language settings</string>
+          <float name="TextSize">18</float>
+          <token name="Font">3</token>
+          <bool name="TextWrapped">false</bool>
+          <bool name="Visible">true</bool>
+          <UDim2 name="Size">
+            <XS>0.18</XS>
+            <XO>0</XO>
+            <YS>0</YS>
+            <YO>40</YO>
+          </UDim2>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>12</XO>
+            <YS>0</YS>
+            <YO>140</YO>
+          </UDim2>
+        </Properties>
+      </Item>
+      <Item class="TextLabel" referent="RBX7">
+        <Properties>
+          <string name="Name">Wrapped</string>
+          <string name="Text">Help</string>
+          <float name="TextSize">18</float>
+          <token name="Font">3</token>
+          <bool name="TextWrapped">true</bool>
+          <bool name="Visible">true</bool>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>120</XO>
+            <YS>0</YS>
+            <YO>40</YO>
+          </UDim2>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>12</XO>
+            <YS>0</YS>
+            <YO>188</YO>
+          </UDim2>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="ScreenGui" referent="RBX8">
+      <Properties>
+        <string name="Name">Inventory</string>
+        <bool name="IgnoreGuiInset">true</bool>
+      </Properties>
+      <Item class="TextLabel" referent="RBX9">
+        <Properties>
+          <string name="Name">Title</string>
+          <string name="Text">Inventory</string>
+          <float name="TextSize">18</float>
+          <token name="Font">3</token>
+          <bool name="TextWrapped">false</bool>
+          <bool name="Visible">true</bool>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>220</XO>
+            <YS>0</YS>
+            <YO>40</YO>
+          </UDim2>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>12</XO>
+            <YS>0</YS>
+            <YO>260</YO>
+          </UDim2>
+        </Properties>
+      </Item>
+      <Item class="TextLabel" referent="RBX10">
+        <Properties>
+          <string name="Name">Hidden</string>
+          <string name="Text">Inventory item</string>
+          <float name="TextSize">18</float>
+          <token name="Font">3</token>
+          <bool name="TextWrapped">false</bool>
+          <bool name="Visible">false</bool>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>10</XO>
+            <YS>0</YS>
+            <YO>40</YO>
+          </UDim2>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>12</XO>
+            <YS>0</YS>
+            <YO>308</YO>
+          </UDim2>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
