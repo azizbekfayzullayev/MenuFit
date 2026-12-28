@@ -1,4 +1,8 @@
-"""Build Studio XML with Python 3.9+ standard library. Run from any directory."""
+"""Build MenuFit Studio XML with the Python 3.9+ standard library.
+
+Run from any directory:
+    python tools/build.py
+"""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 

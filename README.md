@@ -1,43 +1,126 @@
-# MenuFit • Roblox Studio developer workspace
+# MenuFit
 
-Version 0.1 | Private prototype | 1 December 2026
+MenuFit is an open-source Roblox Studio plugin that finds menu text that will overflow on common screen sizes and in translated strings.
 
-Start with the local demo. The commercial decision and evidence are in docs/Market.md. All prices in that report are USD. The source of truth for edits is src/. dist/ contains built Studio files.
+Design-time menus often look fine in one Studio viewport and then clip on a phone, a tablet, or a longer German label. MenuFit scans `StarterGui`, measures each supported label with Studio’s `TextService`, and lists the controls that overflow. Click a finding to select that instance in Explorer.
 
-## First run on Windows
+Version 0.1.0 · MIT License
 
-1. Install and sign in to Roblox Studio from https://create.roblox.com/ . Extract this entire ZIP. Open dist/MenuFit-Demo.rbxlx with Studio. Stay in Edit mode. A place is a project file. Explorer shows its tree. StarterGui holds the menu templates the scanner reads.
-2. In the Studio menu bar, choose **Plugins → Plugins Folder**. Copy dist/MenuFit.rbxmx into the folder that opens. Restart Studio, reopen the demo, and click the **Plugins** toolbar tab. The MenuFit button should appear.
-3. Open MenuFit and click Scan StarterGui. Expect four measured controls and two skipped. Shop.Buy is too narrow on every preset. Settings.Language should overflow on the phone. Shop.Back and Inventory.Title should fit their source strings. Click a finding to select its instance in Explorer.
-4. Press **Ctrl+9** to focus Studio’s Command Bar. Paste the contents of tools/demo-table.lua and click **Run**. This creates and selects a local example translation table. Click Scan StarterGui again. The summary should name MenuFitSample, count one translated variant, and flag Inventory.Title for German. Clicking a finding changes Explorer selection. Run the same command again to reselect the sample table for another localized scan.
-5. In Explorer change Shop.Buy.Size to a width of 350 pixels (X.Scale 0 and X.Offset 350). Rescan. Its finding should disappear. Close the demo without saving to restore the original fixture. To remove the plugin, delete its copy from Studio’s local plugins folder and restart.
+## What it checks
 
-If no toolbar button appears, open Output and inspect the first MenuFit error. Confirm Fit is nested under the installed Script. When a selected table shows zero translated variants tested, the checked controls had no eligible translation matches from that table. A zero finding count with many skipped controls tells you little about the screen. Test your own work on a copy and compare results with Studio’s Device and Player emulators.
+- **Multi-resolution overflow.** Each label is measured against three logical content rectangles: phone `360×640`, tablet `768×1024`, and desktop `1280×720`. Nested scale and offset sizes are resolved from those rectangles.
+- **Translation overflow.** Select a local `LocalizationTable` before scanning. MenuFit matches unique, context-free source strings and measures each eligible translated literal.
+- **Width-risk screening.** When a control has no usable translation, a source string that still fits is flagged as `width risk` if a synthetic 30% width increase would overflow. That signal is a heuristic, separate from confirmed overflow.
+- **Explorer navigation.** Each finding names the instance, locale or `source`, preset, and result. Activating the row selects the control.
 
-Official guides: https://create.roblox.com/docs/studio/plugins and https://create.roblox.com/docs/studio/testing-modes
+Overflow means the measured text exceeds the estimated interior width or height by more than one pixel. A single `UIPadding` on a control, an ancestor, or the `ScreenGui` shrinks the available space. `UICorner` is ignored and the rectangular bounds are used.
 
-## Developer map
+## Install in Roblox Studio
 
-| File | Responsibility |
+1. Install [Roblox Studio](https://create.roblox.com/) and sign in.
+2. Download or clone this repository.
+3. In Studio, open **Plugins → Plugins Folder**.
+4. Copy `dist/MenuFit.rbxmx` into that folder. Keep the file itself in the folder, not inside a subfolder.
+5. Restart Studio. Open any place, then click the **Plugins** tab. The **MenuFit** button opens the dock widget.
+
+Default plugin folders:
+
+- Windows: `%LOCALAPPDATA%\Roblox\Plugins`
+- macOS: `~/Documents/Roblox/Plugins`
+
+To uninstall, delete `MenuFit.rbxmx` from the Plugins folder and restart Studio.
+
+Official references: [Studio plugins](https://create.roblox.com/docs/studio/plugins) and [Studio testing modes](https://create.roblox.com/docs/studio/testing-modes).
+
+## First scan with the demo place
+
+1. Open `dist/MenuFit-Demo.rbxlx` in Studio and stay in Edit mode. `StarterGui` holds Shop, Settings, and Inventory templates.
+2. Open MenuFit and click **Scan StarterGui**. Expect four measured controls and two skipped. `Shop.Buy` is too narrow on every preset. `Settings.Language` overflows on the phone. `Shop.Back` and `Inventory.Title` fit their source strings.
+3. Click a finding to select its instance in Explorer.
+4. Focus the Command Bar with **Ctrl+9** (Windows) or **⌘+9** (macOS). Paste `tools/demo-table.lua` and click **Run**. This creates and selects a local sample translation table named `MenuFitSample`.
+5. Scan again. The summary should name `MenuFitSample`, count one translated variant, and flag `Inventory.Title` for German. Run the same command again to reselect the sample table.
+6. Set `Shop.Buy.Size` to a width of 350 pixels (`X.Scale` 0, `X.Offset` 350) and rescan. Its finding should disappear. Close the demo without saving to restore the original fixture.
+
+If the toolbar button is missing, open Output and read the first MenuFit error. Confirm `Fit` is nested under the installed `MenuFit` script. A selected table with zero translated variants means the checked controls had no eligible matches in that table. A scan that skips many controls is a coverage warning: inspect those screens in Studio’s Device and Player emulators.
+
+## How a scan works
+
+1. If exactly one `LocalizationTable` is selected, MenuFit reads its entries. Duplicate sources, entries with context, empty values, multiline values, and format placeholders are left out.
+2. Visible `TextLabel` and `TextButton` instances under enabled `ScreenGui` objects in `StarterGui` are candidates.
+3. Each candidate’s source string, and each matched translation when `AutoLocalize` stays enabled up the tree, is measured at the control’s font and `TextSize`.
+4. The plugin walks from the control up to the `ScreenGui`, applying sizes and padding, then classifies fit, overflow, width risk, or unmeasurable on each preset.
+5. Findings appear in the dock widget. The summary reports checked, flagged, and skipped counts, plus skip reasons.
+
+The plugin’s only place-side effect is Explorer selection. The demo Command Bar script writes a sample table only when you run it.
+
+## Supported controls and limits
+
+MenuFit currently measures literal single-line strings at a fixed font size. It is a screening tool for Edit-mode menu templates.
+
+Checked when supported:
+
+- Visible `TextLabel` and `TextButton` objects
+- Nested scale and offset sizes
+- One `UIPadding` on the control, an ancestor, or the `ScreenGui`
+- `UICorner`
+- Local `LocalizationTable` matches as described above
+
+Skipped or out of scope:
+
+- Hidden or disabled UI, empty text
+- Wrapped, scaled, rich, multiline, or unknown-font text
+- `AutomaticSize`, scrolling frames, size constraints, and most other `UIComponent` modifiers
+- `TextBox`, world-space UI, and runtime-generated menus
+- Cloud localization, runtime translation fallback, safe areas, sibling overlap, rotation, and ancestor clipping
+
+Confirm important findings in Studio’s emulators before shipping a layout change. Device presets are logical content sizes.
+
+## Project structure
+
+| Path | Role |
 | --- | --- |
-| src/MenuFit.lua | Studio widget, traversal, text measurement, preset simulation and Explorer selection |
-| src/Fit.lua | One-axis sizing, overflow classification and conservative translation indexing |
-| tools/build.py | Deterministic Studio XML builder for plugin and three-menu demo |
-| tools/test.lua | Syntax and portable policy tests. Run with Lua 5.3+ or texlua |
-| tools/test-scan.luau | Offline scan regression using built files and synthetic text bounds. Run with Lune 0.11 |
-| tools/demo-table.lua | Optional reproducible localized test input for the demo |
-| docs/Market.md | Niche, competitors, economics, evidence, product and release decisions |
+| `src/MenuFit.lua` | Studio widget, traversal, text measurement, preset simulation, Explorer selection |
+| `src/Fit.lua` | Axis sizing, padding insets, overflow classification, translation indexing |
+| `dist/MenuFit.rbxmx` | Built plugin for the Studio Plugins folder |
+| `dist/MenuFit-Demo.rbxlx` | Three-menu demo place |
+| `tools/build.py` | Rebuilds the plugin and demo from `src/` |
+| `tools/test.lua` | Syntax plus geometry, classification, and translation tests |
+| `tools/test-scan.luau` | Offline scan regression with synthetic text bounds |
+| `tools/demo-table.lua` | Optional localized fixture for the demo place |
+| `CHANGELOG.md` | Release notes |
 
-From the extracted project root run `python tools/build.py` and `lua tools/test.lua`. Python 3.9+ is sufficient for packaging. If Lune is available, run `lune run tools/test-scan.luau` after building to check the generated files and scan callbacks. Studio is required to exercise widget installation, font metrics, and Explorer selection. The workspace has no service credentials, dependencies to purchase, or deployment step.
+`src/` is the source of truth. Rebuild `dist/` after editing plugin code.
 
-## Measurement contract
+## Development
 
-The prototype measures literal single-line strings at a fixed font size using Studio's TextService. It resolves nested scale and offset sizes against three assumed content rectangles, 360×640, 768×1024 and 1280×720. These are logical content sizes, not named physical devices. Overflow means measured text exceeds estimated interior width or height by more than one pixel. Width risk means only a synthetic 30% increase in measured width would exceed the box. It is a screening heuristic. A translated finding uses the literal candidate string in the selected local table. Safe areas, sibling overlap, rotation, runtime scripts, intentional truncation and clipping by ancestors need visual inspection.
+Python 3.9+ rebuilds the Studio files with the standard library:
 
-The translation matcher compares exact source text against a single selected local LocalizationTable. It accepts unique context-free entries, excludes empty values and format placeholders, and sorts locale IDs. It does not reproduce Roblox’s runtime translation fallback or query cloud translations. Local tables with few exact matches are a serious commercial coverage risk. The reported match count is per control and translated variant.
+```bash
+python tools/build.py
+```
 
-Only visible TextLabel and TextButton instances under enabled ScreenGui templates are candidates. Hidden/disabled, empty, wrapped, scaled, custom font, rich text, advanced layout, scrolling and other unsupported cases are skipped conservatively. TextBoxes, world-space UI and runtime-generated menus are outside this scan. Controls with UICorner are measured using their rectangular bounds. A single UIPadding on a control or one of its ancestors adjusts the available space using its scale and pixel offsets. The filter skips other UI components, including strokes and constraints. Private editor UI and Explorer selection are the only plugin side effects. The separate demo script creates data only when run manually.
+Run the portable tests with Lua 5.3+:
 
-## Acceptance record
+```bash
+lua tools/test.lua
+```
 
-See [STATUS.md](STATUS.md) for the latest verification record. Record the Studio version, counts in steps 3–5, the selected Explorer path, and any unexpected findings alongside your first test.
+If [Lune](https://lune-org.github.io/docs/) 0.11 is available, rebuild first, then run the offline scan regression from the repository root:
+
+```bash
+lune run tools/test-scan.luau
+```
+
+Studio is required to exercise widget installation, live font metrics, and Explorer selection.
+
+## Roadmap
+
+- Wrapped and scaled text measurement
+- `TextBox` and additional GUI classes
+- Richer `FontFace` coverage
+- Optional comparison of two scans after a menu or language update
+- Broader localization sources, including cloud tables, once matching can stay conservative
+
+## License
+
+[MIT](LICENSE) © 2026 Azizbek Fayzullayev

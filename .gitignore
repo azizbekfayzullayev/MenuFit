@@ -1,3 +1,21 @@
 # Roblox Studio place locks
 *.rbxl.lock
 *.rbxlx.lock
+
+# Python
+__pycache__/
+*.py[cod]
+.Python
+.venv/
+venv/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local logs
+*.log
