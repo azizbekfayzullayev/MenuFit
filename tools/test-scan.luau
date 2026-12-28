@@ -136,6 +136,7 @@ run(script.Source, {
     Enum = roblox.Enum,
     UDim2 = roblox.UDim2,
     Vector2 = roblox.Vector2,
+    Color3 = roblox.Color3,
 })
 button.Click:Fire()
 assert(widget.Enabled and widget.Title == "MenuFit")
@@ -275,3 +276,20 @@ for _, preset in ipairs({"Phone", "Tablet", "Desktop"}) do
     assert((finding(nested, overflow) ~= nil) == (preset == "Phone"))
 end
 print("The padded title overflowed, its plain control fit, and parent padding affected Phone only.")
+
+-- ScreenGui padding shrinks the assumed content rectangle before scale-sized children apply.
+-- Tablet is the discriminating preset: German fits in 768 px and overflows after 180 px side padding.
+local insetScreen = add("ScreenGui", "InsetScreen", starterGui)
+addPadding(insetScreen, 0, 180)
+local insetTitle = addLabel("InsetTitle", "Inventory", insetScreen)
+local openScreen = add("ScreenGui", "OpenScreen", starterGui)
+local wideTitle = addLabel("WideTitle", "Inventory", openScreen)
+
+scan.Activated:Fire()
+report(11, 7, 4, "MenuFitSample", 7)
+assert(finding(insetTitle, "de / Tablet overflow"))
+assert(not finding(wideTitle, "de / Tablet overflow"))
+assert(finding(wideTitle, "de / Phone overflow"))
+assert(not finding(insetTitle, "source / Tablet overflow"))
+assert(not finding(wideTitle, "source / Tablet overflow"))
+print("ScreenGui padding overflowed the inset title on Tablet while the unpadded sibling still fit.")

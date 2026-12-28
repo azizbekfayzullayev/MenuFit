@@ -1,11 +1,13 @@
+-- MenuFit scans StarterGui text for overflow on phone, tablet, and desktop sizes.
+-- Select a local LocalizationTable before scanning to include matching translations.
 local Selection = game:GetService("Selection")
 local StarterGui = game:GetService("StarterGui")
 local TextService = game:GetService("TextService")
 local Fit = require(script.Fit)
-local panel = plugin:CreateDockWidgetPluginGuiAsync("MenuFitAuditV01",
+local panel = plugin:CreateDockWidgetPluginGuiAsync("MenuFit",
     DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right, false, false, 460, 420, 280, 220))
 panel.Title = "MenuFit"
-local toggle = plugin:CreateToolbar("MenuFit"):CreateButton("MenuFit", "Check menu text", "", "MenuFit")
+local toggle = plugin:CreateToolbar("MenuFit"):CreateButton("MenuFit", "Check menu text overflow", "", "MenuFit")
 toggle.ClickableWhenViewportHidden = true
 toggle.Click:Connect(function() panel.Enabled = not panel.Enabled end)
 
@@ -16,16 +18,27 @@ local function control(kind, parent, label, height)
     item.TextSize = 16
     item.TextWrapped = true
     item.Text = label
+    item.BackgroundColor3 = Color3.fromRGB(46, 46, 46)
+    item.TextColor3 = Color3.fromRGB(241, 241, 241)
+    item.BorderSizePixel = 0
     item.Parent = parent
     return item
 end
 local scan = control("TextButton", panel, "Scan StarterGui", 34)
-local status = control("TextLabel", panel, "Phone, tablet and desktop content-area estimates", 24)
+scan.BackgroundColor3 = Color3.fromRGB(0, 162, 255)
+scan.TextColor3 = Color3.fromRGB(255, 255, 255)
+scan.AutoButtonColor = true
+local status = control("TextLabel", panel, "Select a local LocalizationTable to include translations, then scan StarterGui.", 24)
 status.Position = UDim2.fromOffset(0, 35)
 status.AutomaticSize = Enum.AutomaticSize.Y
+status.BackgroundTransparency = 1
+status.TextXAlignment = Enum.TextXAlignment.Left
 local rows = Instance.new("ScrollingFrame")
 rows.CanvasSize = UDim2.fromOffset(0, 0)
 rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
+rows.BackgroundTransparency = 1
+rows.BorderSizePixel = 0
+rows.ScrollBarThickness = 6
 rows.Parent = panel
 local function positionRows()
     local top = status.Position.Y.Offset + status.AbsoluteSize.Y + 2
@@ -65,6 +78,13 @@ local function check(node, translations)
         current = current.Parent
     end
     if not current or not current.Enabled then return nil, "inactive screen" end
+    local screenPadding
+    for _, child in ipairs(current:GetChildren()) do
+        if child:IsA("UIPadding") then
+            if screenPadding then return nil, "UI modifier" end
+            screenPadding = child
+        end
+    end
     if node.Text == "" then return nil, "empty text" end
     if node.TextScaled or node.RichText or node.TextWrapped or node.Font == Enum.Font.Unknown
         or node.LineHeight ~= 1 or node.Text:find("[\r\n]") then return nil, "advanced text" end
@@ -77,6 +97,10 @@ local function check(node, translations)
         local bounds = TextService:GetTextSize(variant[2], node.TextSize, node.Font, Vector2.new(100000, 100000))
         for _, preset in ipairs({{"Phone", 360, 640}, {"Tablet", 768, 1024}, {"Desktop", 1280, 720}}) do
             local width, height = preset[2], preset[3]
+            if screenPadding then
+                width = Fit.inset(width, screenPadding.PaddingLeft, screenPadding.PaddingRight)
+                height = Fit.inset(height, screenPadding.PaddingTop, screenPadding.PaddingBottom)
+            end
             for _, layer in ipairs(chain) do
                 local size = layer.size
                 width = Fit.axis(width, size.X.Scale, size.X.Offset)
@@ -113,7 +137,7 @@ scan.Activated:Connect(function()
     if #selection == 1 and selection[1]:IsA("LocalizationTable") then
         local ok, entries = pcall(function() return selection[1]:GetEntries() end)
         if not ok then status.Text = "Cannot read selected table"; return end
-        translations = Fit.translations(entries)
+        translations = Fit.translations(entries or {})
         tableName = selection[1].Name
     end
     local reasons = {}
